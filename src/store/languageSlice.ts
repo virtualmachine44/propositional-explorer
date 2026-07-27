@@ -2,11 +2,14 @@ import { createSlice, PayloadAction, createSelector } from '@reduxjs/toolkit';
 import { parseConstants, parsePredicates, SyntaxError } from '@fmfi-uk-1-ain-412/js-fol-parser';
 import { RootState } from './store';
 import { makeLanguageAndFactories } from '../lib/Factories';
+import { z } from 'zod';
 
-interface LanguageState {
-  constants: string;
-  predicates: string;
-}
+export const languageSliceSchema = z.object({
+  constants: z.string(),
+  predicates: z.string(),
+})
+
+export type LanguageState = z.infer<typeof languageSliceSchema>;
 
 const initialState: LanguageState = {
   constants: '',
@@ -17,7 +20,7 @@ const languageSlice = createSlice({
   name: 'language',
   initialState,
   reducers: {
-    updateCValue(state, action: PayloadAction<string>) {
+    updateCValue(state, action: PayloadAction<string>) {        
       state.constants = action.payload;
     },
     updatePValue(state, action: PayloadAction<string>) {

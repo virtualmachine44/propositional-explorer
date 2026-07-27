@@ -3,7 +3,6 @@ import { useSelector, useDispatch } from 'react-redux';
 import { RootState, AppDispatch } from '../store/store';
 import { addFormulaField, removeFormulaField, updateFormulaValue, updateDropdownValue } from '../store/formulasSlice';
 import FormulaField from './FormulaField';
-import 'katex/dist/katex.min.css';
 import { Button, Row, Col, Card } from 'react-bootstrap';
 
 const Formulas: React.FC = () => {
@@ -36,7 +35,7 @@ const Formulas: React.FC = () => {
           onRemove={handleRemove(index)}
         />
       ))}
-      <Row className="mb-3">
+      <Row>
         <Col>
           <Button variant="success" onClick={() => dispatch(addFormulaField())}>
             + Add

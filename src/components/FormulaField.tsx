@@ -1,5 +1,5 @@
 import React from 'react';
-import { FormulaState, selectParsedFormula, selectValuationCheck } from '../store/formulasSlice'
+import { FormulaState, selectParsedFormula, selectFormulaEvaluation, selectValuationCheck } from '../store/formulasSlice'
 import { InlineMath } from 'react-katex';
 import { useSelector } from 'react-redux';
 import { RootState } from '../store/store';
@@ -16,27 +16,21 @@ interface FormulaFieldProps {
 }
 
 const FormulaField: React.FC<FormulaFieldProps> = ({ formula, index, onInputChange, onDropdownChange, onRemove }) => {
-  const parsedFormulaWithValue = useSelector((state: RootState) => selectParsedFormula(state, index));
+  const parsedFormulaWithValue = useSelector((state: RootState) => {
+    const result = selectParsedFormula(state, index);
+    return result;
+  });
 
   const parsedFormulaError = parsedFormulaWithValue?.error?.message;
-
   const valuationCheck = useSelector((state: RootState) => selectValuationCheck(state, index));
-  const valuationResult = valuationCheck?.result;
   const valuationError = valuationCheck?.error || null;
-
-  const isValuationCorrect = valuationResult === 'Correct';
-  const isValuationIncorrect = valuationResult === 'Incorrect';
-
+  const formulaEvaluation = useSelector((state: RootState) => selectFormulaEvaluation(state, index));
+  const formulaEvalError = (formulaEvaluation && typeof formulaEvaluation === 'object' && 'error' in formulaEvaluation) ? formulaEvaluation.error : null;    
   const formulaError = parsedFormulaWithValue?.error || null;
-
-  if (valuationResult && !valuationError) {
-    console.log(valuationResult);
-  }
-
 
   return (
     <div>
-      <Row className="align-items-top, mt-3">
+      <Row className="align-items-top justify-content-arround">
       <Col>
           <Form.Group className='mb-3'>
             <InputGroup hasValidation>
@@ -49,46 +43,15 @@ const FormulaField: React.FC<FormulaFieldProps> = ({ formula, index, onInputChan
                 onChange={onInputChange}
                 isInvalid={!!parsedFormulaError || !!valuationError}
               />
-              <Button variant="danger" onClick={onRemove}>
+              <Button variant="outline-danger" onClick={onRemove}>
                 <Trash3Fill />
               </Button>
               <Form.Control.Feedback type="invalid">
-                <Err inputString={null} errors={[formulaError, valuationError]} />
+                <Err inputString={null} errors={[formulaError, valuationError, formulaEvalError || "Valuation result is undefined."]} />
               </Form.Control.Feedback>
             </InputGroup>
           </Form.Group>
         </Col>        
-
-        <Col md="auto">
-          <Form.Group className='mb-3'>
-            <InputGroup>
-              <InputGroup.Text>
-                <InlineMath math="v" />
-              </InputGroup.Text>
-              <Form.Select
-                value={formula.truthValue}
-                onChange={onDropdownChange}
-              >
-                <option value="0/1">⊨ₚ/⊭ₚ</option>
-                <option value="0">⊭ₚ</option>
-                <option value="1">⊨ₚ</option>
-              </Form.Select>
-              <InputGroup.Text>
-                <InlineMath math={`A_{${index + 1}}`} />
-              </InputGroup.Text>
-            </InputGroup>
-            {isValuationIncorrect && (
-              <div style={{ color: 'red', marginBottom: '1rem' }}>
-                {valuationResult}
-              </div>
-            )}
-            {isValuationCorrect && (
-              <div style={{ color: 'green', marginBottom: '1rem' }}>
-                {valuationResult}
-              </div>
-            )}
-          </Form.Group>
-        </Col>
       </Row>
     </div>
   );

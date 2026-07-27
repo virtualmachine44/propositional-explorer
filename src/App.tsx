@@ -1,34 +1,36 @@
-import React from 'react';
-import { Provider } from 'react-redux';
-import store from './store/store';
+import { useSelector } from 'react-redux';
 import Language from './components/Language';
 import Formulas from './components/Formulas';
-import Valuation from './components/Valuation';
+import { Tabs } from './components/Tabs';
 import 'bootstrap/dist/css/bootstrap.min.css';
-import { Form, Container, Row, Col } from 'react-bootstrap';
-// import TestErr from './components/TestErr';
+import 'katex/dist/katex.min.css';
+import { Row, Col } from 'react-bootstrap';
 
-const App: React.FC = () => {
+
+interface AppProps {
+  viewOnlyMode?: boolean;
+}
+
+function App({ viewOnlyMode }: AppProps) {
+  const state = useSelector((state: any) => state);
+  console.log('App received state:', state);
+
   return (
-    <Provider store={store}>
-      <div>
-        <Container className="py-4">
-        <div className="mb-3">
-            <Language />
+    <div className={viewOnlyMode ? 'view-mode' : ''}>
+      <div className="p-3">
+          <Row className="mb-3">
+            <Col lg={6} className="mb-3 mb-lg-0">
+              <Language />
+            </Col>
+            <Col lg={6}>
+              <Formulas />
+            </Col>
+          </Row>
+          <div>
+            <Tabs />
           </div>
-          <div className="mb-3">
-            <Formulas />
-          </div>
-          <div className="mb-3">
-            <Valuation />
-          </div>
-        </Container>
       </div>
-      {/* <div>
-            <h1>Test Err Component</h1>
-            <TestErr />
-        </div> */}
-    </Provider>
+    </div>
   );
 };
 

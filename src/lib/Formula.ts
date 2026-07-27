@@ -56,6 +56,30 @@ export abstract class Formula {
 
     abstract signedType(sign: boolean): SignedType;
     abstract signedSubfs(sign: boolean): SignedFormula[];
+    
+    public betaDepth(sign: boolean): Array<number> {
+        const calculateBetaDepth = (formula: Formula, sign: boolean): number => {
+            const isBeta = formula.signedType(sign) === SignedType.Beta;
+            const subformulas = formula.signedSubfs(sign);
+    
+            if (subformulas.length === 0) {
+                return isBeta ? 1 : 0;
+            }
+    
+            const depths = subformulas.map(subf => calculateBetaDepth(subf.f, subf.sign));
+    
+            return (isBeta ? 1 : 0) + Math.max(...depths);
+        };
+    
+        const subformulas = this.signedSubfs(sign);
+    
+        const depths = subformulas.map(subf => calculateBetaDepth(subf.f, subf.sign));
+        console.log(`Formula: ${this.toString()}, Depths: ${depths}`);
+    
+        const maxDepthIndex = depths.indexOf(Math.max(...depths));
+    
+        return depths;
+    }
 }
 
 export class PredicateAtom extends Formula {
@@ -82,7 +106,8 @@ export class PredicateAtom extends Formula {
 
     toTex(): string {
         const argsStr = this.args.map(arg => arg.toTex()).join(',');
-        return `\\text{\\textsf{${this.predName}}}(${argsStr})`;
+        const escapedUnderscorePredName = this.predName.replace(/_/g, '\\_');
+        return `\\text{\\textsf{${escapedUnderscorePredName}}}(${argsStr})`;
     }
 
     isTrue(v: Valuation): boolean {
@@ -105,11 +130,11 @@ export class PredicateAtom extends Formula {
         return new Set([this.predName]);
     }
 
-    signedType(sign: boolean): SignedType {
+    signedType(_sign: boolean): SignedType {
         return SignedType.Alpha;
     }
 
-    signedSubfs(sign: boolean): SignedFormula[] {
+    signedSubfs(_sign: boolean): SignedFormula[] {
         return [];
     }
 }
@@ -143,7 +168,7 @@ export class Negation extends Formula {
         return !this.original.isTrue(v);
     }
 
-    signedType(sign: boolean): SignedType {
+    signedType(_sign: boolean): SignedType {
         return SignedType.Alpha;
     }
 
@@ -232,7 +257,7 @@ export class BinaryFormula extends Formula {
         return this.left.isTrue(v) && this.right.isTrue(v);
     }
 
-    signedType(sign: boolean): SignedType {
+    signedType(_sign: boolean): SignedType {
         return SignedType.Alpha;
     }
 

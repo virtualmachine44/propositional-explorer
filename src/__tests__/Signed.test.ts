@@ -162,4 +162,4 @@ describe('Formula signedType signedSubfs', () => {
 
 export {};
 
-//run $ npx jest src/__tests__/Signed.test.ts
+//$ npx jest src/__tests__/Signed.test.ts
