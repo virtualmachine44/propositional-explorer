@@ -6,8 +6,10 @@ import { InlineMath } from 'react-katex';
 import { selectLanguage } from '../store/languageSlice';
 import { Form, Row, Col, InputGroup, Card } from 'react-bootstrap';
 import Err from './Err';
+import { useWorkbookLanguageContext } from '../logicContext';
 
 const Language: React.FC = () => {
+  const { hasContext } = useWorkbookLanguageContext();
   const constants = useSelector(selectConstants);
   const predicates = useSelector(selectPredicates);
   const parsedConstants = useSelector(selectParsedConstants);
@@ -34,6 +36,7 @@ const Language: React.FC = () => {
                     onChange={(e) => dispatch(updateCValue(e.target.value))}
                     className="input-field"
                     isInvalid={!!parsedConstants.error}
+                    disabled={hasContext}
                   />
                 <InputGroup.Text>
                   <InlineMath math="\}" />
@@ -61,6 +64,7 @@ const Language: React.FC = () => {
                   onChange={(e) => dispatch(updatePValue(e.target.value))}
                   className="input-field"
                   isInvalid={!!parsedPredicates.error}
+                  disabled={hasContext}
                 />
                 <InputGroup.Text>
                   <InlineMath math="\}" />

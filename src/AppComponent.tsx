@@ -3,6 +3,7 @@ import { Provider } from 'react-redux';
 import App from './App';
 import { AppStateSchema } from './stateSchema';
 import { createStore } from './store/store';
+import { CellContext, LogicContext } from './logicContext';
 
 export interface PrepareResult {
   instance: any;
@@ -55,7 +56,7 @@ interface AppComponentProps {
   instance: any;
   onStateChange: () => void;
   isEdited: boolean;
-  context?: any;
+  context?: CellContext;
   proof?: any;
   updateProofVerdict?: (verdict: boolean) => void;
 }
@@ -64,7 +65,7 @@ export function AppComponent({
   instance, 
   onStateChange, 
   isEdited,
-  context: _context
+  context
 }: AppComponentProps): JSX.Element {
   const store = instance.store;
 
@@ -98,7 +99,9 @@ export function AppComponent({
 
   return (
     <Provider store={store}>
-      <App viewOnlyMode={!isEdited} />
+      <LogicContext.Provider value={context}>
+        <App viewOnlyMode={!isEdited} />
+      </LogicContext.Provider>
     </Provider>
   );
 }
