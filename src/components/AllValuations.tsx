@@ -5,7 +5,11 @@ import { selectAtomsFiltered, selectValidParsedFormulas } from '../store/formula
 import { initializeTable, resetAll } from '../store/allValuationsSlice';
 import AllValuationsTable from './AllValuationsTable';
 
-export const AllValuations: React.FC = () => {
+interface AllValuationsProps {
+  viewOnlyMode?: boolean;
+}
+
+export const AllValuations: React.FC<AllValuationsProps> = ({ viewOnlyMode = false}) => {
   const dispatch = useDispatch();
   const atoms = useSelector(selectAtomsFiltered);
   const validFormulas = useSelector(selectValidParsedFormulas);
@@ -50,7 +54,7 @@ export const AllValuations: React.FC = () => {
   return (
     <div>
       <h2 className="h5">All Valuations table</h2>
-      <AllValuationsTable />
+      <AllValuationsTable viewOnlyMode={viewOnlyMode}/>
     </div>
   );
 };

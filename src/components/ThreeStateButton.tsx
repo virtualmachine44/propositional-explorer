@@ -8,6 +8,7 @@ interface ThreeStateButtonProps {
   onChange: () => void;
   isChoiceCorrect?: boolean | null;
   mode?: 'formula' | 'atom';
+  disabled: boolean;
 }
 
 const ThreeStateButton: React.FC<ThreeStateButtonProps> = ({
@@ -15,6 +16,7 @@ const ThreeStateButton: React.FC<ThreeStateButtonProps> = ({
   onChange, 
   isChoiceCorrect = null,
   mode = 'formula',
+  disabled = false,
 }) => {
 
   const getVariant = (): string => {
@@ -53,6 +55,7 @@ const ThreeStateButton: React.FC<ThreeStateButtonProps> = ({
         className="py-1 px-1"
         onClick={onChange}
         style={{ width: buttonWidth, fontSize: '1.2rem' }}
+        disabled={disabled}
       >
         <span>{getText()}</span>
       </Button>

@@ -6,7 +6,11 @@ import { OneValuation } from './OneValuation';
 import { AllValuations } from './AllValuations';
 import { TabType } from '../store/tabsSlice';
 
-export const Tabs: React.FC = () => {
+interface TabsProps {
+  viewOnlyMode?: boolean;
+}
+
+export const Tabs: React.FC<TabsProps> = ({viewOnlyMode = false}) => {
   const dispatch = useDispatch();
   const activeTab = useSelector(selectActiveTab);
 
@@ -30,7 +34,7 @@ export const Tabs: React.FC = () => {
     </Card.Header>
     <Card.Body>
       {activeTab === TabType.oneVal && <OneValuation />}
-      {activeTab === TabType.allVal && <AllValuations />}
+      {activeTab === TabType.allVal && <AllValuations viewOnlyMode={viewOnlyMode} />}
     </Card.Body>
   </Card>
   )

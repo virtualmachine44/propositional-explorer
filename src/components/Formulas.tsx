@@ -5,7 +5,11 @@ import { addFormulaField, removeFormulaField, updateFormulaValue, updateDropdown
 import FormulaField from './FormulaField';
 import { Button, Row, Col, Card } from 'react-bootstrap';
 
-const Formulas: React.FC = () => {
+interface FormulasProps {
+  viewOnlyMode?: boolean;
+}
+
+const Formulas: React.FC<FormulasProps> = ({ viewOnlyMode = false }) => {
   const formulas = useSelector((state: RootState) => state.formulas.formulas);
   const dispatch = useDispatch<AppDispatch>();
 
@@ -37,7 +41,11 @@ const Formulas: React.FC = () => {
       ))}
       <Row>
         <Col>
-          <Button variant="success" onClick={() => dispatch(addFormulaField())}>
+          <Button
+            variant="success"
+            onClick={() => dispatch(addFormulaField())}
+            disabled={viewOnlyMode}
+            >
             + Add
           </Button>
         </Col>

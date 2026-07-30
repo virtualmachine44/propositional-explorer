@@ -20,14 +20,14 @@ function App({ viewOnlyMode }: AppProps) {
       <div className="p-3">
           <Row className="mb-3">
             <Col lg={6} className="mb-3 mb-lg-0">
-              <Language />
+              <Language viewOnlyMode={viewOnlyMode}/>
             </Col>
             <Col lg={6}>
-              <Formulas />
+              <Formulas viewOnlyMode={viewOnlyMode}/>
             </Col>
           </Row>
           <div>
-            <Tabs />
+            <Tabs viewOnlyMode={viewOnlyMode}/>
           </div>
       </div>
     </div>

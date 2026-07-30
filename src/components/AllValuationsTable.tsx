@@ -27,7 +27,11 @@ import { setCurrentExploredRow } from '../store/allValuationsSlice';
 import { updateValuation } from '../store/valuationSlice';
 import { setColumnChecked } from '../store/allValuationsSlice';
 
-const AllValuationsTable: React.FC = () => {
+interface AllValuationsTableProps {
+  viewOnlyMode?: boolean;
+}
+
+const AllValuationsTable: React.FC<AllValuationsTableProps> = ({viewOnlyMode = false}) => {
   const dispatch = useDispatch<AppDispatch>();
   const validFormulas = useSelector(selectValidFormulas);
   
@@ -156,6 +160,7 @@ const AllValuationsTable: React.FC = () => {
                     size="sm"
                     onClick={() => handleCheckColumn(validFormulaObj.index)}
                     className='ms-2'
+                    disabled={viewOnlyMode}
                   >
                     Check
                   </Button>
@@ -166,6 +171,7 @@ const AllValuationsTable: React.FC = () => {
                 variant="primary" 
                 onClick={handleCheckAll} 
                 // disabled={!isCheckAllEnabled}
+                disabled={viewOnlyMode}
                 style={{ minWidth: '6rem' }}
               >
                 Check all
@@ -183,8 +189,8 @@ const AllValuationsTable: React.FC = () => {
             const isExploredRow = currentExploredRow === row;
 
             let rowClassName = '';
-            if (isExploredRow) rowClassName = 'table-primary';
-            else if (showExplore) rowClassName = 'table-warning';
+            if (isExploredRow && !viewOnlyMode) rowClassName = 'table-primary';
+            else if (showExplore && !viewOnlyMode) rowClassName = 'table-warning';
 
             return (
               <tr key={row} className={rowClassName}>
@@ -210,6 +216,7 @@ const AllValuationsTable: React.FC = () => {
                         value={value}
                         onChange={() => handleCellClick(row, validFormula.index)}
                         isChoiceCorrect={shouldShowCorrectness ? isCorrect : null}
+                        disabled={viewOnlyMode}
                         mode="formula"
                       />
                     </td>
@@ -232,6 +239,7 @@ const AllValuationsTable: React.FC = () => {
                     variant="outline-secondary" 
                     onClick={() => handleExplore(row)}
                     style={{ minWidth: '7rem' }}
+                    disabled={viewOnlyMode}
                   >
                     Explore <InlineMath math={`v_{${row + 1}}`} />
                   </Button>
