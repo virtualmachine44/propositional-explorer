@@ -33,7 +33,7 @@ export const Tabs: React.FC<TabsProps> = ({viewOnlyMode = false}) => {
       </BootstrapTabs>
     </Card.Header>
     <Card.Body>
-      {activeTab === TabType.oneVal && <OneValuation />}
+      {activeTab === TabType.oneVal && <OneValuation viewOnlyMode={viewOnlyMode} />}
       {activeTab === TabType.allVal && <AllValuations viewOnlyMode={viewOnlyMode} />}
     </Card.Body>
   </Card>

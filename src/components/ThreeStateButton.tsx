@@ -1,76 +1,79 @@
 import React from 'react';
 import { Button } from 'react-bootstrap';
 import { SelectedTruthValue } from '../store/allValuationsSlice';
-import { CheckLg, ExclamationCircle } from 'react-bootstrap-icons';
+import { TabType } from '../store/tabsSlice';
 
 interface ThreeStateButtonProps {
-  value: SelectedTruthValue;
+  valueAllVal: SelectedTruthValue | null;
+  valueOneVal: string | null;
   onChange: () => void;
-  isChoiceCorrect?: boolean | null;
-  mode?: 'formula' | 'atom';
+  mode?: TabType;
   disabled: boolean;
 }
 
 const ThreeStateButton: React.FC<ThreeStateButtonProps> = ({
-  value, 
+  valueAllVal,
+  valueOneVal,
   onChange, 
-  isChoiceCorrect = null,
-  mode = 'formula',
+  mode,
   disabled = false,
 }) => {
 
   const getVariant = (): string => {
-    switch(value) {
-      case 'true': return 'success';
-      case 'false': return 'danger';
-      default: return 'outline-secondary';
-    }
-  };
-  
-  const getText = (): string => {
-    if (mode === 'atom') {
-      switch(value) {
-        case 'true': return 'true';
-        case 'false': return 'false';
-        default: return 'true/false';
+    if (mode === TabType.allVal) {
+      switch(valueAllVal) {
+        case 'true': return 'success';
+        case 'false': return 'danger';
+        default: return 'outline-secondary';
       }
     }
 
-    // default, mode === formula
-    switch(value) {
-      case 'true': return '⊨ₚ';
-      case 'false': return '⊭ₚ';
-      default: return '⊨ₚ/⊭ₚ';
+    if (mode === TabType.oneVal) {
+      switch(valueOneVal) {
+        case '1': return 'success';
+        case '0': return 'danger';
+        default: return 'outline-secondary';
+      }
     }
+
+    return 'outline-secondary';
+  };
+  
+  const getText = (): string => {
+    if (mode === TabType.allVal) {
+      switch(valueAllVal) {
+        case 'true': return '⊨ₚ';
+        case 'false': return '⊭ₚ';
+        default: return '⊨ₚ/⊭ₚ';
+      }
+    }
+
+    if (mode === TabType.oneVal) {
+      switch(valueOneVal) {
+        case '1': return '⊨ₚ';
+        case '0': return '⊭ₚ';
+        default: return '⊨ₚ/⊭ₚ';
+      }
+    }
+
+    return '⊨ₚ/⊭ₚ';
   };
 
-  const buttonWidth = mode === 'atom' ? '100px' : '70px';
-  const checkResultIcon = mode === 'formula' && isChoiceCorrect !== null;
+  const buttonWidth = mode === TabType.oneVal ? '5.5rem' : '4.2rem';
+  const buttonClassName = mode === TabType.oneVal ? 'py-1 px-1 rounded-0' : 'py-1 px-1';
+  
   
   return (
-  // vyhodit CheckLg & ExclamationCircle do AllValuationsTable.tsx
     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', position: 'relative' }}>
       <Button 
         variant={getVariant()}
-        className="py-1 px-1"
+        className={buttonClassName}
         onClick={onChange}
         style={{ width: buttonWidth, fontSize: '1.2rem' }}
         disabled={disabled}
       >
         <span>{getText()}</span>
       </Button>
-      {checkResultIcon && (
-        <span style={{ 
-          position: 'absolute',
-          left: `calc(50% + ${buttonWidth} / 2 + 4px)`,
-          display: 'flex',
-          alignItems: 'center',
-          marginLeft: '4px',
-        }}>
-          {isChoiceCorrect === true && <CheckLg  className="text-success"/>}
-          {isChoiceCorrect === false && <ExclamationCircle  className="text-danger"/>}
-        </span>
-      )}
     </div>
   );
 };

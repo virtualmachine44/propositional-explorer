@@ -13,9 +13,10 @@ interface FormulaFieldProps {
   onDropdownChange: (e: React.ChangeEvent<HTMLSelectElement>) => void;
   onRemove: () => void;
   index: number;
+  viewOnlyMode?: boolean;
 }
 
-const FormulaField: React.FC<FormulaFieldProps> = ({ formula, index, onInputChange, onDropdownChange, onRemove }) => {
+const FormulaField: React.FC<FormulaFieldProps> = ({ formula, index, onInputChange, onDropdownChange, onRemove,viewOnlyMode = false }) => {
   const parsedFormulaWithValue = useSelector((state: RootState) => {
     const result = selectParsedFormula(state, index);
     return result;
@@ -28,6 +29,38 @@ const FormulaField: React.FC<FormulaFieldProps> = ({ formula, index, onInputChan
   const formulaEvalError = (formulaEvaluation && typeof formulaEvaluation === 'object' && 'error' in formulaEvaluation) ? formulaEvaluation.error : null;    
   const formulaError = parsedFormulaWithValue?.error || null;
 
+  const isFromContext = !!formula.name;
+
+  const displayName = isFromContext ? formula.name : `\\varphi_{${index + 1}}`;
+
+    if (viewOnlyMode) {
+    const formulaValue = formula.value || '';
+    const hasError = !!parsedFormulaError || !!valuationError;
+    
+    return (
+      <div>
+        <Row className="align-items-top justify-content-around">
+          <Col>
+            <Form.Group className='mb-3'>
+              <div className="view-only-text">
+                <InlineMath math={`${displayName} =`} />
+                {' '}
+                <span >
+                  {formulaValue || ''}
+                </span>
+                {hasError && (
+                  <div className="text-danger small">
+                    <Err inputString={null} errors={[formulaError, valuationError, formulaEvalError || "Valuation result is undefined."]} />
+                  </div>
+                )}
+              </div>
+            </Form.Group>
+          </Col>
+        </Row>
+      </div>
+    );
+  }
+
   return (
     <div>
       <Row className="align-items-top justify-content-arround">
@@ -35,13 +68,14 @@ const FormulaField: React.FC<FormulaFieldProps> = ({ formula, index, onInputChan
           <Form.Group className='mb-3'>
             <InputGroup hasValidation>
               <InputGroup.Text>
-                <InlineMath math={`A_{${index + 1}} =`} />
+                <InlineMath math={`${displayName} =`} />
               </InputGroup.Text>
               <Form.Control
                 type="text"
                 value={formula.value}
                 onChange={onInputChange}
                 isInvalid={!!parsedFormulaError || !!valuationError}
+                disabled={isFromContext}
               />
               <Button variant="outline-danger" onClick={onRemove}>
                 <Trash3Fill />

@@ -18,7 +18,8 @@ import {
   selectColumnValidity,
   selectValidFormulaIndices,
   selectCurrentExploredRow,
-  selectRowValidatable
+  selectRowValidatable,
+  selectColumnsCheckEnabled
 } from '../store/allValuationsSlice';
 import { setActiveTab, TabType } from '../store/tabsSlice';
 import ThreeStateButton from './ThreeStateButton';
@@ -26,12 +27,14 @@ import { InlineMath } from 'react-katex';
 import { setCurrentExploredRow } from '../store/allValuationsSlice';
 import { updateValuation } from '../store/valuationSlice';
 import { setColumnChecked } from '../store/allValuationsSlice';
+import { CheckLg, ExclamationCircle } from 'react-bootstrap-icons';
 
 interface AllValuationsTableProps {
   viewOnlyMode?: boolean;
+  displayFormulas?: boolean;
 }
 
-const AllValuationsTable: React.FC<AllValuationsTableProps> = ({viewOnlyMode = false}) => {
+const AllValuationsTable: React.FC<AllValuationsTableProps> = ({viewOnlyMode = false, displayFormulas = false}) => {
   const dispatch = useDispatch<AppDispatch>();
   const validFormulas = useSelector(selectValidFormulas);
   
@@ -52,6 +55,15 @@ const AllValuationsTable: React.FC<AllValuationsTableProps> = ({viewOnlyMode = f
   const columnValidity = useSelector(selectColumnValidity);
   const currentExploredRow = useSelector(selectCurrentExploredRow);
   const rowValidatable = useSelector(selectRowValidatable);
+
+  const columnsCheckEnabled = useSelector(selectColumnsCheckEnabled);
+
+  const displayFormulasStyle = displayFormulas ? {
+  display: 'flex',
+  flexDirection: 'column' as const,
+  alignItems: 'center',
+  gap: '4px'
+  } : {};
 
   const handleCellClick = (row: number, col: number) => {
     const current = inputTable[row]?.[col]?.value || 'none';
@@ -108,7 +120,7 @@ const AllValuationsTable: React.FC<AllValuationsTableProps> = ({viewOnlyMode = f
     dispatch(setActiveTab(TabType.oneVal));
   };
   
-  const isCheckAllEnabled = useMemo(() => { // teraz Check funguje unconditionally
+  const isCheckAllEnabled = useMemo(() => { 
     if (valuations.length === 0 || validFormulaIndices.length === 0) return false;
     
     for (let row = 0; row < valuations.length; row++) {
@@ -141,32 +153,105 @@ const AllValuationsTable: React.FC<AllValuationsTableProps> = ({viewOnlyMode = f
     return true;
   }, [valuations.length, validFormulaIndices, inputTable]);
 
+  const columnsCheckEnabled2 = useMemo(() => { //tmp AF
+    const result: Record<number, boolean> = {};
+    
+    if (valuations.length === 0 || validFormulaIndices.length === 0) {
+      return result;
+    }
+
+    validFormulaIndices.forEach((formulaId) => {
+      let isColumnValid = true;
+
+      for (let row = 0; row < valuations.length; row++) {
+        const value = inputTable[row]?.[formulaId]?.value || 'none';
+
+        if (value === 'none') {
+          isColumnValid = false;
+          break;
+        }
+      }
+      
+      result[formulaId] = isColumnValid;
+    });
+    
+    return result;
+  }, [valuations.length, validFormulaIndices, inputTable]);
+
+  const rowsCheckEnabled2 = useMemo(() => {
+  const result: Record<number, boolean> = {};
+  
+  if (valuations.length === 0 || validFormulaIndices.length === 0) {
+    return result;
+  }
+  
+  for (let row = 0; row < valuations.length; row++) {
+    const selections = validFormulaIndices.map(col => inputTable[row]?.[col]?.value || 'none');
+    
+    let foundFalse = false;
+    let isRowValid = true;
+    
+    for (let i = 0; i < selections.length; i++) {
+      const value = selections[i];
+      
+      if (foundFalse) {
+        continue;
+      }
+      
+      if (value === 'none') {
+        isRowValid = false;
+        break;
+      }
+      
+      if (value === 'false') {
+        foundFalse = true;
+      }
+    }
+    
+    result[row] = isRowValid;
+  }
+  
+  return result;
+}, [valuations.length, validFormulaIndices, inputTable]);
+
   return (
     <div className="table-responsive">
       <Table bordered hover size="sm">
         <thead>
-          <tr>
+          <tr className="align-top">
             <th>Valuation</th>
             {memoizedAtoms.map((atom, i) => (
               <th key={i} style={{ textAlign: 'center' }}>
                 {atom}
               </th>
             ))}
-            {validFormulas.map((validFormulaObj, i) => (
+            {validFormulas.map((validFormulaObj, i) => {
+              const formulaId = validFormulaObj.index;
+              const isColumnCheckEnabled2 = columnsCheckEnabled[formulaId] ?? false;
+              const displayName = !!validFormulaObj.formula.name ? validFormulaObj.formula.name : `\\varphi_{${validFormulaObj.index + 1}}`;
+              return (
               <th key={i} className='text-center'>
-                <InlineMath math={`A_{${validFormulaObj.index + 1}}`} />
+                <div style={displayFormulasStyle}>
+                {displayFormulas? (
+                  <InlineMath math={validFormulaObj.parsed.parsedFormula?.toTex() || ''} />
+                ) : (
+                  <InlineMath math={`${displayName}`} />
+                )}
+                  {!viewOnlyMode && (
                   <Button 
                     variant="outline-primary" 
                     size="sm"
                     onClick={() => handleCheckColumn(validFormulaObj.index)}
                     className='ms-2'
-                    disabled={viewOnlyMode}
+                    disabled={viewOnlyMode || !isColumnCheckEnabled2}
                   >
                     Check
                   </Button>
-              </th>
-            ))}
-            <th style={{ textAlign: 'center' }}>
+                  )}
+                  </div>
+              </th> );
+            })}
+            {/* <th style={{ textAlign: 'center' }}>
               <Button 
                 variant="primary" 
                 onClick={handleCheckAll} 
@@ -176,8 +261,10 @@ const AllValuationsTable: React.FC<AllValuationsTableProps> = ({viewOnlyMode = f
               >
                 Check all
               </Button>
-            </th>
+            </th> */}
+            {!viewOnlyMode && (
             <th style={{ textAlign: 'center' }}>Explore</th>
+            )}
           </tr>
         </thead>
         <tbody>
@@ -188,14 +275,29 @@ const AllValuationsTable: React.FC<AllValuationsTableProps> = ({viewOnlyMode = f
             const showExplore = isRowChecked && (!isValidatable || !isRowCorrect);
             const isExploredRow = currentExploredRow === row;
 
+            const isRowCheckEnabled = rowsCheckEnabled2[row] ?? false;
+
             let rowClassName = '';
             if (isExploredRow && !viewOnlyMode) rowClassName = 'table-primary';
             else if (showExplore && !viewOnlyMode) rowClassName = 'table-warning';
 
             return (
               <tr key={row} className={rowClassName}>
-                <td>
+                <td style={{ minWidth: '6.5rem'}}>
+                  <span className="d-inline-block" style={{ minWidth: '1.5rem' }}>
                   <InlineMath math={`v_{${row + 1}}`} />
+                  </span>
+                  {!viewOnlyMode && (
+                    <Button 
+                      variant="outline-primary" 
+                      size="sm"
+                      onClick={() => handleCheckRow(row)}
+                      className='ms-2'
+                      disabled={viewOnlyMode || !isRowCheckEnabled}
+                    >
+                    Check
+                  </Button>
+                  )}
                 </td>
                 
                 {memoizedAtoms.map((atom, i) => (
@@ -209,21 +311,38 @@ const AllValuationsTable: React.FC<AllValuationsTableProps> = ({viewOnlyMode = f
                   const value = cell?.value || 'none';
                   const isCorrect = tableCellsCorrectness[row]?.[validFormula.index] ?? null;
                   const shouldShowCorrectness = cell?.displayCorrectness || false;
+
+                  
                   
                   return (
                     <td key={validFormula.index} style={{ minWidth: '8rem', textAlign: 'center' }}>
-                      <ThreeStateButton
-                        value={value}
-                        onChange={() => handleCellClick(row, validFormula.index)}
-                        isChoiceCorrect={shouldShowCorrectness ? isCorrect : null}
-                        disabled={viewOnlyMode}
-                        mode="formula"
-                      />
+                      <div style={{display: 'flex', alignItems: 'center', justifyContent: 'center', position: 'relative'
+                      }}>
+                        <ThreeStateButton
+                          valueAllVal={value}
+                          valueOneVal={null}
+                          onChange={() => handleCellClick(row, validFormula.index)}
+                          disabled={viewOnlyMode}
+                          mode={TabType.allVal}
+                        />
+                        <span style={{ 
+                            position: 'absolute',
+                            // left: `calc(50% + 70px / 2 + 4px)`,
+                            left: `calc(50% + 4.2rem / 2 + 0.25rem)`,
+                            display: 'flex',
+                            alignItems: 'center',
+                            marginLeft: '0.25rem',
+                          }}
+                        >
+                        {shouldShowCorrectness && isCorrect === true && <CheckLg className="text-success" />}
+                        {shouldShowCorrectness && isCorrect === false && <ExclamationCircle className="text-danger" />}
+                        </span>
+                      </div>
                     </td>
                   );
                 })}
                 
-                <td style={{ textAlign: 'center' }}>
+                {/* <td style={{ textAlign: 'center' }}>
                   <Button 
                     variant="outline-secondary" 
                     onClick={() => handleCheckRow(row)}
@@ -232,11 +351,11 @@ const AllValuationsTable: React.FC<AllValuationsTableProps> = ({viewOnlyMode = f
                   >
                     Check <InlineMath math={`v_{${row + 1}}`} />
                   </Button>
-                </td>
-                
+                </td> */}
+                {!viewOnlyMode && (
                 <td style={{ textAlign: 'center' }}>
                   <Button 
-                    variant="outline-secondary" 
+                    variant="outline-secondary"
                     onClick={() => handleExplore(row)}
                     style={{ minWidth: '7rem' }}
                     disabled={viewOnlyMode}
@@ -244,6 +363,7 @@ const AllValuationsTable: React.FC<AllValuationsTableProps> = ({viewOnlyMode = f
                     Explore <InlineMath math={`v_{${row + 1}}`} />
                   </Button>
                 </td>
+                )}
               </tr>
             );
           })}

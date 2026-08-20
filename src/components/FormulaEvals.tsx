@@ -5,7 +5,11 @@ import { selectPrepareNextStep, selectGameValidation, selectValuationCheck, sele
 import FormulaEval from './FormulaEval';
 import { Row } from 'react-bootstrap';
 
-const FormulaEvals: React.FC = () => {
+interface AllValuationsProps {
+  viewOnlyMode?: boolean;
+}
+
+const FormulaEvals: React.FC<AllValuationsProps> = ({ viewOnlyMode = false}) => {
   const validFormulas = useSelector(selectValidFormulas);
 
   if (validFormulas.length === 0) {
@@ -13,7 +17,7 @@ const FormulaEvals: React.FC = () => {
       <div>
         <h2 className="h5">Truth of formulas</h2>
           <div className="text-muted">
-            <p>To evaluate formulas, fill in the Language and the Formulas sections first.</p>
+            <p>Fill in the Language and the Formulas sections to evaluate formulas.</p>
           </div>
       </div>
     )
@@ -23,13 +27,19 @@ const FormulaEvals: React.FC = () => {
     <div >
       <h2 className="h5">Truth of formulas</h2>
       {validFormulas.map((formula, index) => {
-        return <FormulaEvalWrapper key={index} index={index} truthValue={formula.formula.truthValue} />;
+        return <FormulaEvalWrapper key={index} index={index} truthValue={formula.formula.truthValue} viewOnlyMode={viewOnlyMode}/>;
       })}
     </div>
   );
 };
 
-const FormulaEvalWrapper: React.FC<{ index: number; truthValue: string }> = ({ index, truthValue }) => {
+interface FormulaEvalWrapperProps {
+  index: number;
+  truthValue: string;
+  viewOnlyMode?: boolean;
+}
+
+const FormulaEvalWrapper: React.FC<FormulaEvalWrapperProps> = ({ index, truthValue, viewOnlyMode = false }) => {
   const valuationCheck = useSelector((state: RootState) => selectValuationCheck(state, index));
   const valuationResult = valuationCheck?.result;
   const prepareNextStep = useSelector((state: RootState) => selectPrepareNextStep(state, index));
@@ -43,6 +53,7 @@ const FormulaEvalWrapper: React.FC<{ index: number; truthValue: string }> = ({ i
         valuationResult={valuationResult}
         prepareNextStep={prepareNextStep}
         isGameValidated={isGameValidated}
+        viewOnlyMode={viewOnlyMode}
       />
     </Row>
   );

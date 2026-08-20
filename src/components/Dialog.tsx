@@ -7,6 +7,7 @@ import { RootState } from '../store/store';
 import { SignedType, Valuation } from '../lib/Formula';
 import { InlineMath } from 'react-katex';
 import { selectValuation } from '../store/valuationSlice';
+import { selectCurrentExploredRow } from '../store/allValuationsSlice';
 
 interface DialogProps {
   prepareNextStep?: any;
@@ -21,13 +22,15 @@ const Dialog: React.FC<DialogProps> = ({ prepareNextStep, handleAddGameStep, mai
   const valuationCheck = useSelector((state: RootState) => selectValuationCheck(state, mainFormulaIndex));
   const valuationResult = valuationCheck?.result;
   const areAllAtomsValuated = useSelector(selectAreAllAtomsValuated);
+  const currentExploredRow = useSelector(selectCurrentExploredRow);
+  const valuationId = currentExploredRow !== null ? `v_{${currentExploredRow + 1}}` : 'v';
 
   if(!areAllAtomsValuated) {
     return (
       <div>
         <Card className='mt-3 mb-3'>
           <Card.Body>
-            <p>Valuation <InlineMath math="v" /> has undefined atoms. Define the truth value of all atoms first.</p>
+            <p>Valuation <InlineMath math={valuationId} /> has undefined atoms. Define the truth value of all atoms first.</p>
           </Card.Body>
         </Card>
       </div>
@@ -59,7 +62,7 @@ const Dialog: React.FC<DialogProps> = ({ prepareNextStep, handleAddGameStep, mai
 
     if (step.turn == GamePlayer.PLAYER) {
       allMessageBubbles.push({
-        text: <>I assume that <InlineMath math="v" /> {gameLogStepStr}.</>,
+        text: <>I assume that <InlineMath math={valuationId} /> {gameLogStepStr}.</>,
         turn: step.turn,
         stepIdxInGameLog: index,
       });
@@ -68,14 +71,14 @@ const Dialog: React.FC<DialogProps> = ({ prepareNextStep, handleAddGameStep, mai
       if (whoseTurnBasedOnType === SignedType.Beta) {
         const optionsToChoose = step.f.signedSubfs(step.sign as boolean);
         allMessageBubbles.push({
-          text: <>Since you assume that <InlineMath math="v" /> {gameLogStepStr}, which of the following statements is true?</>,
+          text: <>Since you assume that <InlineMath math={valuationId} /> {gameLogStepStr}, which of the following statements is true?</>,
           turn: GamePlayer.WORLD,
           stepIdxInGameLog: index,
         });
 
         allMessageBubbles.push({
-          text: <>1. <InlineMath math="v" /> {optionsToChoose[0].sign ? '⊨ₚ' : '⊭ₚ'}{optionsToChoose[0].f.toString()} <br/> 
-                  2. <InlineMath math="v" /> {optionsToChoose[1].sign ? '⊨ₚ' : '⊭ₚ'}{optionsToChoose[1].f.toString()}</>,
+          text: <>1. <InlineMath math={valuationId} /> {optionsToChoose[0].sign ? '⊨ₚ' : '⊭ₚ'}{optionsToChoose[0].f.toString()} <br/> 
+                  2. <InlineMath math={valuationId} /> {optionsToChoose[1].sign ? '⊨ₚ' : '⊭ₚ'}{optionsToChoose[1].f.toString()}</>,
           turn: GamePlayer.WORLD,
           stepIdxInGameLog: index,
         });
@@ -83,7 +86,7 @@ const Dialog: React.FC<DialogProps> = ({ prepareNextStep, handleAddGameStep, mai
 
       if (whoseTurnBasedOnType == SignedType.Alpha) {
         allMessageBubbles.push({
-          text: <>You assume that <InlineMath math="v" /> {gameLogStepStr}.</>,
+          text: <>You assume that <InlineMath math={valuationId} /> {gameLogStepStr}.</>,
           turn: GamePlayer.WORLD,
           stepIdxInGameLog: index,
         });
@@ -98,7 +101,7 @@ const Dialog: React.FC<DialogProps> = ({ prepareNextStep, handleAddGameStep, mai
       });
 
       allMessageBubbles.push({
-        text: <>Then, <InlineMath math="v" /> {gameLogStepStr}.</>,
+        text: <>Then, <InlineMath math={valuationId} /> {gameLogStepStr}.</>,
         turn: GamePlayer.WORLD,
         stepIdxInGameLog: index,
       });
@@ -113,8 +116,8 @@ const Dialog: React.FC<DialogProps> = ({ prepareNextStep, handleAddGameStep, mai
         });
 
         allMessageBubbles.push({
-          text: <>1. <InlineMath math="v" /> {optionsToChoose[0].sign ? '⊨ₚ' : '⊭ₚ'}{optionsToChoose[0].f.toString()} <br/> 
-                  2. <InlineMath math="v" /> {optionsToChoose[1].sign ? '⊨ₚ' : '⊭ₚ'}{optionsToChoose[1].f.toString()}</>,
+          text: <>1. <InlineMath math={valuationId} /> {optionsToChoose[0].sign ? '⊨ₚ' : '⊭ₚ'}{optionsToChoose[0].f.toString()} <br/> 
+                  2. <InlineMath math={valuationId} /> {optionsToChoose[1].sign ? '⊨ₚ' : '⊭ₚ'}{optionsToChoose[1].f.toString()}</>,
           turn: GamePlayer.WORLD,
           stepIdxInGameLog: index,
         });
@@ -126,13 +129,13 @@ const Dialog: React.FC<DialogProps> = ({ prepareNextStep, handleAddGameStep, mai
     if (noSubFs.length === 0) {      
       if (prepareNextStep.result === 'Loss' && valuationResult === "Incorrect") {
         allMessageBubbles.push({
-          text:<>However, since <InlineMath math="v"/>({step.f.toString()}) = {valuation[step.f.toString()] ? 'true' : 'false'}, <strong>you lose</strong>.</>,
+          text:<>However, since <InlineMath math={valuationId}/>({step.f.toString()}) = {valuation[step.f.toString()] ? 'true' : 'false'}, <strong>you lose</strong>.</>,
           turn: GamePlayer.WORLD,
           stepIdxInGameLog: index,
         });
 
         allMessageBubbles.push({
-          text:<>Your initial assumption that <InlineMath math="v" /> {gameLog[0].sign ? '⊨ₚ' : '⊭ₚ'} {gameLog[0].f.toString()} is <strong>incorrect</strong>.</>,
+          text:<>Your initial assumption that <InlineMath math={valuationId} /> {gameLog[0].sign ? '⊨ₚ' : '⊭ₚ'} {gameLog[0].f.toString()} is <strong>incorrect</strong>.</>,
           turn: GamePlayer.WORLD,
           stepIdxInGameLog: index,
         });
@@ -140,13 +143,13 @@ const Dialog: React.FC<DialogProps> = ({ prepareNextStep, handleAddGameStep, mai
 
       if (prepareNextStep.result === 'Loss' && valuationResult === "Correct") {
         allMessageBubbles.push({
-          text:<>However, since <InlineMath math="v"/>({step.f.toString()}) = {valuation[step.f.toString()] ? 'true' : 'false'}, <strong>you lose</strong>.</>,
+          text:<>However, since <InlineMath math={valuationId}/>({step.f.toString()}) = {valuation[step.f.toString()] ? 'true' : 'false'}, <strong>you lose</strong>.</>,
           turn: GamePlayer.WORLD,
           stepIdxInGameLog: index,
         });
 
         allMessageBubbles.push({
-          text:<><strong>You could have won, though.</strong> Your initial assumption that <InlineMath math="v" /> {gameLog[0].sign ? '⊨ₚ' : '⊭ₚ'} {gameLog[0].f.toString()} is correct. Find incorrect intermediate answers and correct them!</>,
+          text:<><strong>You could have won, though.</strong> Your initial assumption that <InlineMath math={valuationId} /> {gameLog[0].sign ? '⊨ₚ' : '⊭ₚ'} {gameLog[0].f.toString()} is correct. Find incorrect intermediate answers and correct them!</>,
           turn: GamePlayer.WORLD,
           stepIdxInGameLog: index,
         });
@@ -154,13 +157,13 @@ const Dialog: React.FC<DialogProps> = ({ prepareNextStep, handleAddGameStep, mai
 
       if (prepareNextStep.result === 'Win') {
         allMessageBubbles.push({
-          text: <><strong>You win!</strong> ✨ Indeed <InlineMath math="v" /> {gameLogStepStr}, since <InlineMath math="v"/>({step.f.toString()}) = {valuation[step.f.toString()] ? 'true' : 'false'}.</>,
+          text: <><strong>You win!</strong> ✨ Indeed <InlineMath math={valuationId} /> {gameLogStepStr}, since <InlineMath math={valuationId}/>({step.f.toString()}) = {valuation[step.f.toString()] ? 'true' : 'false'}.</>,
           turn: GamePlayer.WORLD,
           stepIdxInGameLog: index,
         });
 
         allMessageBubbles.push({
-          text:<>Your initial assumption that <InlineMath math="v" /> {gameLog[0].sign ? '⊨ₚ' : '⊭ₚ'} {gameLog[0].f.toString()} is <strong>correct</strong>.</>,
+          text:<>Your initial assumption that <InlineMath math={valuationId} /> {gameLog[0].sign ? '⊨ₚ' : '⊭ₚ'} {gameLog[0].f.toString()} is <strong>correct</strong>.</>,
           turn: GamePlayer.WORLD,
           stepIdxInGameLog: index,
         });
@@ -218,14 +221,14 @@ const Dialog: React.FC<DialogProps> = ({ prepareNextStep, handleAddGameStep, mai
                   onClick={() => handleAddGameStep?.(GamePlayer.PLAYER, 0)}
                   variant="outline-primary"
                 >
-                  <InlineMath math="v" /> {prepareNextStep.subformulas[0].sign ? '⊨ₚ' : '⊭ₚ'}
+                  <InlineMath math={valuationId} /> {prepareNextStep.subformulas[0].sign ? '⊨ₚ' : '⊭ₚ'}
                   {prepareNextStep.subformulas[0].f.toString()}
                 </Button>
                 <Button
                   onClick={() => handleAddGameStep?.(GamePlayer.PLAYER, 1)}
                   variant="outline-primary"
                 >
-                  <InlineMath math="v" /> {prepareNextStep.subformulas[1].sign ? '⊨ₚ' : '⊭ₚ'}
+                  <InlineMath math={valuationId} /> {prepareNextStep.subformulas[1].sign ? '⊨ₚ' : '⊭ₚ'}
                   {prepareNextStep.subformulas[1].f.toString()}
                 </Button>
               </div>

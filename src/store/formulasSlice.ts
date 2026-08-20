@@ -18,6 +18,7 @@ export const gameStepSchema = z.object({
 });
 
 export const formulaStateSchema = z.object({
+  name: z.string(),
   value: z.string(),
   truthValue: z.string(),
   game: z.array(gameStepSchema),
@@ -33,7 +34,7 @@ export type FormulasState = z.infer<typeof formulasSliceSchema>;
 
 const initialState: FormulasState = {
   formulas: [
-    { value: '', truthValue: "0/1", game: [] }
+    { name: '', value: '', truthValue: "0/1", game: [] }
   ],
 };
 
@@ -42,7 +43,11 @@ const formulasSlice = createSlice({
   initialState,
   reducers: {
     addFormulaField(state) {
-      state.formulas.push({ value: '', truthValue: "0/1", game: [] });
+      state.formulas.push({ name: '', value: '', truthValue: "0/1", game: [] });
+    },
+    addFormulaFromContext(state, action: PayloadAction<{ name: string, value: string }>) {
+      const { name, value } = action.payload;
+      state.formulas.push({ name: name, value: value, truthValue: "0/1", game: [] });
     },
     removeFormulaField(state, action: PayloadAction<number>) {
       state.formulas.splice(action.payload, 1);
@@ -116,6 +121,7 @@ export const {
   continueGameStep,
   changeGameStep,
   truncateGameAt,
+  addFormulaFromContext,
   setFormulaTruthValue} = formulasSlice.actions;
 
 const selectFormula = (state: RootState, index: number) => state.formulas.formulas[index];

@@ -47,7 +47,7 @@ const Message: React.FC<MessageProps> = ({ message, turn, stepIndex, formulaInde
           </div>
         </div>
       ) : (
-        <div className={bubbleAppearanceWorld} style={{ maxWidth: '60%' }} >
+        <div className={bubbleAppearanceWorld} style={{ maxWidth: '90%' }} >
           <p className="mb-0">{message}</p>
         </div>
       )}

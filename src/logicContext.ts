@@ -61,3 +61,20 @@ export function useWorkbookLanguageContext() {
 
   return { hasContext, context };
 }
+
+export function useWorkbookFormulasContext() {
+  const context = useLogicContext();
+  const hasContext = !!context;
+
+  const namedFormulas = useMemo(
+    () => context?.formulas || [],
+    [context?.formulas]
+  );
+
+  const axioms = useMemo(
+    () => context?.axioms || [],
+    [context?.axioms]
+  );
+
+  return { hasContext, context, namedFormulas, axioms };
+}

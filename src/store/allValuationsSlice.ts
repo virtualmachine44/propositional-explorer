@@ -35,6 +35,7 @@ export const allValuationsSliceSchema = z.object({
   checkedRows: checkedRowsSchema,
   currentExploredRow: z.number().nullable(),
   checkedColumns: checkedColumnsSchema,
+  displayFormulas: z.boolean(),
 });
 
 export type SelectedTruthValue = z.infer<typeof selectedTruthValueSchema>;
@@ -48,6 +49,7 @@ const initialState: AllValuationsState = {
   checkedRows: [],
   currentExploredRow: null,
   checkedColumns: [],
+  displayFormulas: false,
 };
 
 const allValuationsSlice = createSlice({
@@ -216,6 +218,10 @@ const allValuationsSlice = createSlice({
     clearCurrentExploredRow: (state) => {
       state.currentExploredRow = null;
     },
+
+    setDisplayFormulas: (state, action: PayloadAction<boolean>) => {
+      state.displayFormulas = action.payload;
+    }
   },
 });
 
@@ -229,6 +235,7 @@ export const {
   resetAll,
   setCurrentExploredRow,
   clearCurrentExploredRow,
+  setDisplayFormulas,
 } = allValuationsSlice.actions;
 
 export const selectInputTable = (state: RootState) => state.allValuations.inputTable;
@@ -236,6 +243,7 @@ export const selectIsTableChecked = (state: RootState) => state.allValuations.is
 export const selectCheckedRows = (state: RootState) => state.allValuations.checkedRows;
 export const selectCurrentExploredRow = (state: RootState) => state.allValuations.currentExploredRow;
 export const selectCheckedColumns = (state: RootState) => state.allValuations.checkedColumns;
+export const selectDisplayFormulas = (state: RootState) => state.allValuations.displayFormulas;
 
 export const selectValuations = createSelector(
   [selectAtomsFiltered],
@@ -417,6 +425,34 @@ export const selectMatchingRow = createSelector(
       if (matches) return i;
     }
     return null;
+  }
+);
+
+
+
+
+// allValuationsSlice.ts
+
+export const selectColumnsCheckEnabled = createSelector(
+  [selectInputTable, selectValuations, selectValidFormulaIndices],
+  (inputTable, valuations, validIndices) => {
+    const result: Record<number, boolean> = {};
+    
+    // Get all row indices
+    const allRows = valuations.map((_, index) => index);
+    
+    // Check each column
+    validIndices.forEach(formulaIndex => {
+      // Check if EVERY row has a value for this column (not 'none')
+      const allFilled = allRows.every(rowIndex => {
+        const cell = inputTable[rowIndex]?.[formulaIndex];
+        return cell?.value && cell.value !== 'none';
+      });
+      
+      result[formulaIndex] = allFilled;
+    });
+    
+    return result;
   }
 );
 

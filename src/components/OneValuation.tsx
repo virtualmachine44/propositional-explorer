@@ -16,7 +16,11 @@ import {
 } from '../store/allValuationsSlice';
 import { setActiveTab, TabType } from '../store/tabsSlice';
 
-export const OneValuation: React.FC = () => {
+export interface OneValuationProps {
+  viewOnlyMode?: boolean;
+}
+
+export const OneValuation: React.FC<OneValuationProps> = ({ viewOnlyMode = false}) => {
   const dispatch = useDispatch();
   
   const allAtomsHaveValue = useSelector(selectAreAllAtomsValuated);
@@ -63,14 +67,15 @@ export const OneValuation: React.FC = () => {
     <div>
       <Row>
         <Col lg={6} className="mb-3">
-            <Valuation />
+            <Valuation viewOnlyMode={viewOnlyMode}/>
         </Col>
         <Col lg={6} className="mb-3">
-          <FormulaEvals />
+          <FormulaEvals viewOnlyMode={viewOnlyMode}/>
         </Col>
       </Row>
       <Row>
         <Col className="d-flex justify-content-end">
+        {!viewOnlyMode && (
           <Button 
             variant="primary" 
             onClick={handleCopyToAllValuations}
@@ -78,6 +83,7 @@ export const OneValuation: React.FC = () => {
           >
             Copy to All Valuations
           </Button>
+        )}
         </Col>
       </Row>
     </div>
